@@ -32,6 +32,25 @@ docker build -t apprise-json-dashboard .
 docker run -p 5000:5000 -v $(pwd)/data:/app/data apprise-json-dashboard
 ```
 
+## GitHub Container Registry
+
+The GitHub Actions workflow publishes `ghcr.io/mwolfaardt/apprise-json-dashboard` when code is pushed to `main` and when a `v*` version tag is pushed. It tags the default-branch image as `latest`, adds a commit SHA tag, and creates version tags for version releases.
+
+To publish:
+
+1. Commit and push the workflow and your application changes to `main`, or push a version tag such as `v1.0.0`.
+2. In the repository's **Settings → Actions → General → Workflow permissions**, select **Read and write permissions**. The workflow uses the built-in `GITHUB_TOKEN`; no personal access token or secret is needed.
+3. After the workflow succeeds, find the package under your GitHub profile or organization. Packages are private by default; change the package visibility to public in its **Package settings** if you want anyone to pull it without authenticating.
+
+Pull and run the latest published image:
+
+```bash
+docker pull ghcr.io/mwolfaardt/apprise-json-dashboard:latest
+docker run -p 5000:5000 -v apprise-dashboard-data:/app/data ghcr.io/mwolfaardt/apprise-json-dashboard:latest
+```
+
+For a private package, authenticate first with `docker login ghcr.io` using a GitHub username and a token that has `read:packages` permission.
+
 ## Environment Variables
 
 - `DB_PATH` (default: `data/events.json`): Path to the TinyDB JSON database file.
