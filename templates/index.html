@@ -5,114 +5,283 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Live Notification Dashboard</title>
     <style>
+        :root {
+            --bg: #121212;
+            --surface: #1e1e1e;
+            --surface-hover: #262626;
+            --border: #333333;
+            --text: #e0e0e0;
+            --text-bright: #ffffff;
+            --text-muted: #9a9a9a;
+            --accent: #bb86fc;
+            --teal: #03dac6;
+            --warn: #ffb74d;
+            --danger: #cf6679;
+        }
+        * {
+            box-sizing: border-box;
+        }
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background: #121212;
-            color: #e0e0e0;
-            max-width: 800px;
-            margin: 40px auto;
-            padding: 0 20px;
+            background: var(--bg);
+            color: var(--text);
+            max-width: 860px;
+            margin: 36px auto;
+            padding: 0 20px 48px;
+        }
+        .header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 14px;
+            margin-bottom: 16px;
         }
         h1 {
-            border-bottom: 2px solid #333;
-            padding-bottom: 10px;
-            color: #bb86fc;
+            margin: 0;
+            color: var(--accent);
+            font-size: 1.75rem;
         }
-        .card {
-            background: #1e1e1e;
-            border-left: 4px solid #bb86fc;
-            padding: 15px 20px;
-            margin-bottom: 15px;
-            border-radius: 6px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
-            animation: fadeIn 0.4s ease-in-out;
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
         }
-        .card-title {
-            font-size: 1.1em;
-            font-weight: bold;
-            color: #bb86fc;
-            margin-bottom: 5px;
-        }
-        .card-body {
-            color: #ffffff;
-            font-size: 1em;
-            word-break: break-word;
-        }
-        .card-time {
-            font-size: 0.8em;
-            color: #888;
-            margin-top: 10px;
-            display: block;
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(-10px); }
-            to { opacity: 1; transform: translateY(0); }
+        .status-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
         }
         #status {
             font-size: 0.9em;
-            color: #03dac6;
-            margin-bottom: 20px;
+            color: var(--teal);
+        }
+        .pill {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 3px 10px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+        .btn {
+            appearance: none;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        }
+        .btn:hover:not(:disabled) {
+            background: var(--surface-hover);
+            border-color: var(--accent);
+        }
+        .btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+        .btn-danger {
+            border-color: rgba(207, 102, 121, 0.5);
+            color: var(--danger);
+        }
+        .btn-danger:hover:not(:disabled) {
+            background: rgba(207, 102, 121, 0.12);
+            border-color: var(--danger);
+        }
+        #feedback {
+            display: none;
+            margin-bottom: 18px;
+            padding: 10px 14px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+        }
+        #feedback.visible {
+            display: block;
+        }
+        #feedback.info {
+            border-color: rgba(3, 218, 198, 0.5);
+            color: var(--teal);
+        }
+        #feedback.error {
+            border-color: rgba(207, 102, 121, 0.5);
+            color: var(--danger);
+        }
+        .date-group {
+            margin-bottom: 28px;
+        }
+        .date-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 6px 2px 10px;
+            margin-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+        .date-label {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-bright);
+            letter-spacing: 0.01em;
+        }
+        .date-events {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .card {
+            background: var(--surface);
+            border-left: 4px solid var(--accent);
+            padding: 14px 18px;
+            border-radius: 6px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+        .card.type-success {
+            border-left-color: var(--teal);
+        }
+        .card.type-warning {
+            border-left-color: var(--warn);
+        }
+        .card.type-failure,
+        .card.type-error {
+            border-left-color: var(--danger);
+        }
+        .card.card-new {
+            animation: fadeIn 0.35s ease-in-out;
+        }
+        .card-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 6px;
+        }
+        .card-meta {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .card-time {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--teal);
+            font-variant-numeric: tabular-nums;
+        }
+        .card-type {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 2px 7px;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text-muted);
+        }
+        .card-title {
+            font-size: 1.08rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 6px;
+        }
+        .card-body {
+            color: var(--text-bright);
+            font-size: 0.97rem;
+            line-height: 1.45;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        .dismiss-btn {
+            appearance: none;
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-muted);
+            border-radius: 4px;
+            padding: 3px 8px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+        }
+        .dismiss-btn:hover:not(:disabled) {
+            color: var(--danger);
+            border-color: rgba(207, 102, 121, 0.45);
+            background: rgba(207, 102, 121, 0.1);
+        }
+        .dismiss-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .empty-state {
+            background: var(--surface);
+            border: 1px dashed var(--border);
+            border-radius: 8px;
+            padding: 32px 20px;
+            text-align: center;
+            color: var(--text-muted);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
         }
     </style>
 </head>
 <body>
 
-    <h1>Live Notification Dashboard</h1>
-    <div id="status">Connecting to live feed...</div>
+    <div class="header">
+        <h1>Live Notification Dashboard</h1>
+        <button id="prune-btn" class="btn btn-danger" type="button">
+            Delete Older Than 7 Days
+        </button>
+    </div>
+
+    <div class="toolbar">
+        <div class="status-row">
+            <div id="status">Connecting to live feed...</div>
+            <span id="event-count" class="pill">0 events</span>
+        </div>
+    </div>
+
+    <div id="feedback" role="status" aria-live="polite"></div>
     <div id="feed"></div>
 
     <script>
         const statusDiv = document.getElementById("status");
         const feed = document.getElementById("feed");
+        const eventCountEl = document.getElementById("event-count");
+        const pruneBtn = document.getElementById("prune-btn");
+        const feedbackEl = document.getElementById("feedback");
 
-        let evtSource;
+        const eventsById = new Map();
+        const animatedIds = new Set();
+        let evtSource = null;
+        let feedbackTimer = null;
 
-        function connect() {
-            if (evtSource) {
-                evtSource.close();
+        function showFeedback(message, kind = "info") {
+            feedbackEl.textContent = message;
+            feedbackEl.className = `visible ${kind}`;
+            if (feedbackTimer) {
+                clearTimeout(feedbackTimer);
             }
-
-            evtSource = new EventSource("/stream");
-
-            evtSource.onopen = function() {
-                statusDiv.textContent = "● Connected (Listening for messages)";
-                statusDiv.style.color = "#03dac6";
-            };
-
-            evtSource.onerror = function() {
-                statusDiv.textContent = "○ Disconnected (Reconnecting...)";
-                statusDiv.style.color = "#cf6679";
-                // Close the errored connection so the browser creates a fresh one
-                if (evtSource) {
-                    evtSource.close();
-                }
-                setTimeout(connect, 3000); // Try reconnecting every 3 seconds
-            };
-
-            evtSource.onmessage = function(event) {
-                // Ignore empty heartbeat comments
-                if (!event.data) return;
-
-                const data = JSON.parse(event.data);
-
-                const div = document.createElement("div");
-                div.className = "card";
-
-                const title = data.title || "Notification";
-                const body = data.body || data.message || JSON.stringify(data, null, 2);
-
-                div.innerHTML = `
-                    <div class="card-title">${escapeHtml(title)}</div>
-                    <div class="card-body">${escapeHtml(body)}</div>
-                    <span class="card-time">${new Date().toLocaleTimeString()}</span>
-                `;
-
-                feed.prepend(div);
-            };
+            feedbackTimer = setTimeout(() => {
+                feedbackEl.className = "";
+                feedbackEl.textContent = "";
+            }, 4500);
         }
 
         function escapeHtml(text) {
-            if (typeof text !== 'string') text = String(text);
+            if (typeof text !== "string") text = String(text);
             return text
                 .replace(/&/g, "&amp;")
                 .replace(/</g, "&lt;")
@@ -121,7 +290,271 @@
                 .replace(/'/g, "&#039;");
         }
 
-        // Start initial connection
+        function getLocalDateKey(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, "0");
+            const day = String(date.getDate()).padStart(2, "0");
+            return `${year}-${month}-${day}`;
+        }
+
+        function formatDateHeading(date) {
+            const now = new Date();
+            const todayKey = getLocalDateKey(now);
+            const yesterday = new Date(now);
+            yesterday.setDate(now.getDate() - 1);
+            const yesterdayKey = getLocalDateKey(yesterday);
+
+            const targetKey = getLocalDateKey(date);
+            const formatted = date.toLocaleDateString(undefined, {
+                weekday: "long",
+                year: "numeric",
+                month: "short",
+                day: "numeric",
+            });
+
+            if (targetKey === todayKey) {
+                return `Today — ${formatted}`;
+            }
+            if (targetKey === yesterdayKey) {
+                return `Yesterday — ${formatted}`;
+            }
+            return formatted;
+        }
+
+        function formatEventTime(date) {
+            return date.toLocaleTimeString(undefined, {
+                hour: "2-digit",
+                minute: "2-digit",
+                second: "2-digit",
+            });
+        }
+
+        function parseEventDate(event) {
+            if (event.created_at) {
+                const parsed = new Date(event.created_at);
+                if (!Number.isNaN(parsed.getTime())) {
+                    return parsed;
+                }
+            }
+            if (typeof event.timestamp === "number") {
+                return new Date(event.timestamp * 1000);
+            }
+            return new Date();
+        }
+
+        function renderFeed() {
+            const sortedEvents = Array.from(eventsById.values()).sort((a, b) => {
+                const tsA = typeof a.timestamp === "number" ? a.timestamp : parseEventDate(a).getTime() / 1000;
+                const tsB = typeof b.timestamp === "number" ? b.timestamp : parseEventDate(b).getTime() / 1000;
+                return tsB - tsA;
+            });
+
+            const total = sortedEvents.length;
+            eventCountEl.textContent = `${total} ${total === 1 ? "event" : "events"}`;
+
+            if (total === 0) {
+                feed.innerHTML = `
+                    <div class="empty-state">
+                        No events saved yet. Send a JSON POST request to <code>/webhook</code> to see notifications here.
+                    </div>
+                `;
+                return;
+            }
+
+            const groups = new Map();
+            for (const item of sortedEvents) {
+                const eventDate = parseEventDate(item);
+                const dateKey = getLocalDateKey(eventDate);
+                if (!groups.has(dateKey)) {
+                    groups.set(dateKey, {
+                        dateKey,
+                        heading: formatDateHeading(eventDate),
+                        items: [],
+                    });
+                }
+                groups.get(dateKey).items.push({ item, eventDate });
+            }
+
+            const orderedGroups = Array.from(groups.values()).sort((a, b) =>
+                b.dateKey.localeCompare(a.dateKey)
+            );
+
+            feed.innerHTML = "";
+
+            for (const group of orderedGroups) {
+                const section = document.createElement("section");
+                section.className = "date-group";
+                section.dataset.date = group.dateKey;
+
+                const header = document.createElement("div");
+                header.className = "date-header";
+                header.innerHTML = `
+                    <span class="date-label">${escapeHtml(group.heading)}</span>
+                    <span class="pill">${group.items.length} ${group.items.length === 1 ? "event" : "events"}</span>
+                `;
+
+                const list = document.createElement("div");
+                list.className = "date-events";
+
+                for (const { item, eventDate } of group.items) {
+                    const card = document.createElement("article");
+                    const safeType = String(item.type || "info").toLowerCase().replace(/[^a-z0-9_-]/g, "");
+                    const isNew = animatedIds.has(item.id);
+                    card.className = `card type-${safeType}${isNew ? " card-new" : ""}`;
+                    card.dataset.id = item.id;
+                    if (isNew) {
+                        animatedIds.delete(item.id);
+                    }
+
+                    const title = item.title || "Notification";
+                    const body = item.body || item.message || JSON.stringify(item.payload || item, null, 2);
+
+                    card.innerHTML = `
+                        <div class="card-header">
+                            <div class="card-meta">
+                                <span class="card-time">${escapeHtml(formatEventTime(eventDate))}</span>
+                                <span class="card-type">${escapeHtml(safeType)}</span>
+                            </div>
+                            <button class="dismiss-btn" type="button" title="Dismiss event">Dismiss</button>
+                        </div>
+                        <div class="card-title">${escapeHtml(title)}</div>
+                        <div class="card-body">${escapeHtml(body)}</div>
+                    `;
+
+                    const dismissBtn = card.querySelector(".dismiss-btn");
+                    dismissBtn.addEventListener("click", () => dismissEvent(item.id, dismissBtn));
+
+                    list.appendChild(card);
+                }
+
+                section.appendChild(header);
+                section.appendChild(list);
+                feed.appendChild(section);
+            }
+        }
+
+        async function fetchEvents() {
+            try {
+                const response = await fetch("/events", { cache: "no-store" });
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+                const data = await response.json();
+                eventsById.clear();
+                for (const item of data.events || []) {
+                    if (item && item.id) {
+                        eventsById.set(item.id, item);
+                    }
+                }
+                renderFeed();
+            } catch (err) {
+                showFeedback(`Failed to load saved events: ${err.message}`, "error");
+            }
+        }
+
+        async function dismissEvent(eventId, button) {
+            button.disabled = true;
+            button.textContent = "Dismissing...";
+            try {
+                const response = await fetch(`/events/${encodeURIComponent(eventId)}`, {
+                    method: "DELETE",
+                });
+                if (!response.ok && response.status !== 404) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+                eventsById.delete(eventId);
+                renderFeed();
+            } catch (err) {
+                button.disabled = false;
+                button.textContent = "Dismiss";
+                showFeedback(`Could not dismiss event: ${err.message}`, "error");
+            }
+        }
+
+        async function deleteOlderThanWeek() {
+            pruneBtn.disabled = true;
+            const originalLabel = pruneBtn.textContent;
+            pruneBtn.textContent = "Deleting...";
+            try {
+                const response = await fetch("/events/older-than-week", {
+                    method: "DELETE",
+                });
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+                const data = await response.json();
+                for (const id of data.deleted_ids || []) {
+                    eventsById.delete(id);
+                }
+                renderFeed();
+                const count = data.deleted_count || 0;
+                if (count === 0) {
+                    showFeedback("No events older than 1 week found.", "info");
+                } else {
+                    showFeedback(
+                        `Deleted ${count} ${count === 1 ? "event" : "events"} older than 1 week.`,
+                        "info"
+                    );
+                }
+            } catch (err) {
+                showFeedback(`Cleanup failed: ${err.message}`, "error");
+            } finally {
+                pruneBtn.disabled = false;
+                pruneBtn.textContent = originalLabel;
+            }
+        }
+
+        function connect() {
+            if (evtSource) {
+                evtSource.close();
+            }
+
+            evtSource = new EventSource("/stream");
+
+            evtSource.onopen = function () {
+                statusDiv.textContent = "● Connected (Listening for messages)";
+                statusDiv.style.color = "#03dac6";
+                fetchEvents();
+            };
+
+            evtSource.onerror = function () {
+                statusDiv.textContent = "○ Disconnected (Reconnecting...)";
+                statusDiv.style.color = "#cf6679";
+                if (evtSource) {
+                    evtSource.close();
+                }
+                setTimeout(connect, 3000);
+            };
+
+            evtSource.onmessage = function (event) {
+                if (!event.data) return;
+
+                const message = JSON.parse(event.data);
+                if (message.action === "created" && message.event && message.event.id) {
+                    eventsById.set(message.event.id, message.event);
+                    animatedIds.add(message.event.id);
+                    renderFeed();
+                    return;
+                }
+
+                if (message.action === "deleted" && message.id) {
+                    eventsById.delete(message.id);
+                    renderFeed();
+                    return;
+                }
+
+                if (message.action === "cleanup" && Array.isArray(message.deleted_ids)) {
+                    for (const id of message.deleted_ids) {
+                        eventsById.delete(id);
+                    }
+                    renderFeed();
+                }
+            };
+        }
+
+        pruneBtn.addEventListener("click", deleteOlderThanWeek);
+
+        fetchEvents();
         connect();
     </script>
 </body>

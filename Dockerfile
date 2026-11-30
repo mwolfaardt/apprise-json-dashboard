@@ -11,6 +11,11 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Copy the rest of your app code and templates into the container
 COPY . .
 
+# Persist TinyDB data in /app/data
+ENV DB_PATH=/app/data/events.json
+ENV FLASK_DEBUG=false
+VOLUME ["/app/data"]
+
 # Expose port 5000 to the outside world
 EXPOSE 5000
 
